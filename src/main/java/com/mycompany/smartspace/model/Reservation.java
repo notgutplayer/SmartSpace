@@ -61,7 +61,7 @@ public class Reservation {
     /**
      * Retrives the reservation end hour.
      * 
-     * @return Start hour
+     * @return End hour
      */
     public int getEndHour(){
         return endHour;
@@ -70,7 +70,7 @@ public class Reservation {
     /**
      *Formats reservation details as a string.
      * 
-     * @return String representationof the reservation.
+     * @return String representation of the reservation.
      */
     public String getDetails(){
         return "Resource: " + resourceId + "| User: " + user + "| Hours: " + startHour + ":00-" + endHour +":00";

@@ -32,24 +32,24 @@ public class SpaceManager {
      * @param user                      Name of the user  
      * @param startHour                 Start hour (inclusive)
      * @param endHour                   End Hour (exclusive)
-     * @throws SmartSpaceExcepetion     When id,user,times are invalid or an overlapping reservation exists. 
+     * @throws SmartSpaceException     When id,user,times are invalid or an overlapping reservation exists. 
      */
-    public void addReservation(String resourceId, String user, int startHour, int endHour) throws SmartSpaceExcepetion{
+    public void addReservation(String resourceId, String user, int startHour, int endHour) throws SmartSpaceException{
         if(resourceId == null || resourceId.trim().isEmpty()){
-            throw new SmartSpaceExcepetion("Resource ID cannot be empty");
+            throw new SmartSpaceException("Resource ID cannot be empty");
         }
         if(user == null || user.trim().isEmpty()){
-            throw new SmartSpaceExcepetion("User cannot be empty");
+            throw new SmartSpaceException("User cannot be empty");
         }
         if(startHour < 0 || endHour>24 || startHour >= endHour){
-            throw new SmartSpaceExcepetion("Invalid time range");
+            throw new SmartSpaceException("Invalid time range");
         }
         
         for(Reservation existing : reservations){
             if(existing.getResourceId().equalsIgnoreCase(resourceId)){
                 boolean overlaps = (startHour < existing.getEndHour()) && (endHour > existing.getStartHour());
                 if(overlaps){
-                    throw new SmartSpaceExcepetion("Time conflict detected for resource " + resourceId + " with existing reservation: " + existing.getDetails());
+                    throw new SmartSpaceException("Time conflict detected for resource " + resourceId + " with existing reservation: " + existing.getDetails());
                 }
             }
         }

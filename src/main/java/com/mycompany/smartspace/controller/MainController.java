@@ -4,7 +4,7 @@
  */
 package com.mycompany.smartspace.controller;
 
-import com.mycompany.smartspace.model.SmartSpaceExcepetion;
+import com.mycompany.smartspace.model.SmartSpaceException;
 import com.mycompany.smartspace.model.SpaceManager;
 import com.mycompany.smartspace.view.ConsoleView;
 /**
@@ -39,9 +39,12 @@ public class MainController {
     public void start(String[] args){
         view.showMessage("Starting SmartSpace Application Prototype... ");
         
-        if(args != null && args.length>=4){
+        if(args != null && args.length == 4){
             handleCommandLineArguments(args);
-        }else{
+        } else {
+            if (args != null && args.length > 0) {
+                view.showError("Invalid number of parameters provided (" + args.length + "). Exactly 4 arguments required.");
+            }
             handleInteractiveInput();
         }
         
@@ -66,7 +69,7 @@ public class MainController {
             view.showMessage("Succesfully registered reservation from CLI parameters. ");
         }catch(NumberFormatException e){
             view.showError("Failed to parse hours from arguments. Expected integers.");
-        }catch(SmartSpaceExcepetion e){
+        }catch(SmartSpaceException e){
             view.showError(e.getMessage());
         }
     }
@@ -77,16 +80,16 @@ public class MainController {
     private void handleInteractiveInput() {
         view.showMessage("No command line arguments detected. Switching to interactive mode. ");
         try{
-            String resourceId = view.promptInput("Eneter resource ID: ");
-            String user = view.promptInput("Eneter user name: ");
-            int startHour = Integer.parseInt(view.promptInput("Eneter start Hour: "));
-            int endHour = Integer.parseInt(view.promptInput("Eneter end Hour: "));
+            String resourceId = view.promptInput("Enter resource ID: ");
+            String user = view.promptInput("Enter user name: ");
+            int startHour = Integer.parseInt(view.promptInput("Enter start Hour: "));
+            int endHour = Integer.parseInt(view.promptInput("Enter end Hour: "));
             
             model.addReservation(resourceId, user, startHour, endHour);
             view.showMessage("Reservation added successfully");
         }catch(NumberFormatException e){
             view.showError("Failed to parse hours from arguments. Expected integers.");
-        }catch(SmartSpaceExcepetion e){
+        }catch(SmartSpaceException e){
             view.showError(e.getMessage());
         }
     }

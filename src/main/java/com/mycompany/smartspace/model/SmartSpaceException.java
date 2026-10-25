@@ -10,14 +10,14 @@ package com.mycompany.smartspace.model;
  * @author Paweł Kłosek
  * @version 1.0
  */
-public class SmartSpaceExcepetion extends Exception{
+public class SmartSpaceException extends Exception{
     /**
      * Constructs a new exception with the specified detail message.
      *
      * @param message Detailed error description.
      */
     
-    public SmartSpaceExcepetion(String message){
+    public SmartSpaceException(String message){
         super(message);
     }
 }
