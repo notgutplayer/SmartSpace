@@ -26,12 +26,23 @@ import javax.swing.JTextField;
  */
 public class GuiView extends JFrame{
     
-    private JTextField resourceField;
-    private JTextField userField;
-    private JTextField startHourField;
-    private JTextField endHourField;
-    private JButton addButton;
-    private JTextArea displayArea;
+    /** Text field for entering the resource identifier. */
+    private final JTextField resourceField;
+    
+    /** Text field for entering the name of the user. */
+    private final JTextField userField;
+    
+    /** Text field for entering the starting hour of the reservation. */
+    private final JTextField startHourField;
+    
+    /** Text field for entering the ending hour of the reservation. */
+    private final JTextField endHourField;
+    
+    /** Button that triggers the registration of a new reservation. */
+    private final JButton addButton;
+    
+    /** Text area that displays the list of all current reservatons. */
+    private final JTextArea displayArea;
     
     /**
      * Constructs the GUI, sets up layouts, tab order, and accessibility features.
@@ -109,17 +120,41 @@ public class GuiView extends JFrame{
         addButton.addActionListener(listener);
     }
 
-    /** @return The resource input string. */
-    public String getResourceInput() { return resourceField.getText(); }
+    /**
+     * Retrives resource input string.
+     * 
+     * @return The resource input string. 
+     */
+    public String getResourceInput() { 
+        return resourceField.getText(); 
+    }
 
-    /** @return The user input string. */
-    public String getUserInput() { return userField.getText(); }
+    /** 
+     * Retrives user input string.
+     * 
+     * @return The user input string. 
+     */
+    public String getUserInput() { 
+        return userField.getText(); 
+    }
 
-    /** @return The start hour input string. */
-    public String getStartHourInput() { return startHourField.getText(); }
+    /** 
+     * Retrives start hour input string.
+     * 
+     * @return The start hour input string. 
+     */
+    public String getStartHourInput() { 
+        return startHourField.getText(); 
+    }
 
-    /** @return The end hour input string. */
-    public String getEndHourInput() { return endHourField.getText(); }
+    /** 
+     * Retrives end hour input string.
+     * 
+     * @return The end hour input string. 
+     */
+    public String getEndHourInput() { 
+        return endHourField.getText(); 
+    }
 
     /**
      * Updates the text area with the current list of reservations.
