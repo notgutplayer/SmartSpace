@@ -7,6 +7,6 @@
  * Contains controller logic coordinating views and models.
  *
  * @author Paweł Kłosek
- * @version 1.0
+ * @version 2.0
  */
 package com.mycompany.smartspace.controller;

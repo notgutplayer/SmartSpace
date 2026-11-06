@@ -7,6 +7,6 @@
  * Contains domain entities, business logic, and custom exception definitions for SmartSpace.
  *
  * @author Paweł Kłosek
- * @version 1.0
+ * @version 2.0
  */
 package com.mycompany.smartspace.model;

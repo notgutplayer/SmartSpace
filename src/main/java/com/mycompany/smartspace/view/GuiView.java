@@ -60,7 +60,6 @@ public class GuiView extends JFrame {
         
         JPanel inputPanel = new JPanel(new GridLayout(5, 2, 5, 5));
         
-        // 1. Resource ID field with mnemonic, label relation, tooltip, and accessible description
         JLabel resourceLabel = new JLabel("Resource ID: ");
         resourceLabel.setDisplayedMnemonic(KeyEvent.VK_R);
         resourceField = new JTextField();
@@ -68,7 +67,6 @@ public class GuiView extends JFrame {
         resourceField.setToolTipText("Enter the name of the resource (e.g., Room-101).");
         resourceField.getAccessibleContext().setAccessibleDescription("Input field for the resource identifier.");
         
-        // 2. User Name field with mnemonic, label relation, tooltip, and accessible description
         JLabel userLabel = new JLabel("User Name: ");
         userLabel.setDisplayedMnemonic(KeyEvent.VK_U);
         userField = new JTextField();
@@ -76,7 +74,6 @@ public class GuiView extends JFrame {
         userField.setToolTipText("Enter the booking user name.");
         userField.getAccessibleContext().setAccessibleDescription("Input field for the user name.");
         
-        // 3. Start Hour field with mnemonic, label relation, tooltip, and accessible description
         JLabel startLabel = new JLabel("Start Hour (0-23): ");
         startLabel.setDisplayedMnemonic(KeyEvent.VK_S);
         startHourField = new JTextField();
@@ -84,7 +81,6 @@ public class GuiView extends JFrame {
         startHourField.setToolTipText("Enter start hour of the reservation in 24h format.");
         startHourField.getAccessibleContext().setAccessibleDescription("Input field for the reservation start hour.");
         
-        // 4. End Hour field with mnemonic, label relation, tooltip, and accessible description
         JLabel endLabel = new JLabel("End Hour (1-24): ");
         endLabel.setDisplayedMnemonic(KeyEvent.VK_E);
         endHourField = new JTextField();
@@ -92,13 +88,11 @@ public class GuiView extends JFrame {
         endHourField.setToolTipText("Enter end hour of the reservation in 24h format.");
         endHourField.getAccessibleContext().setAccessibleDescription("Input field for the reservation end hour.");
         
-        // 5. Add button with mnemonic, tooltip, and accessible description
         addButton = new JButton("Add reservation");
         addButton.setMnemonic(KeyEvent.VK_A);
         addButton.setToolTipText("Click to register a new reservation.");
         addButton.getAccessibleContext().setAccessibleDescription("Button that submits the new reservation data.");
         
-        // Adding controls in logical tab order
         inputPanel.add(resourceLabel);
         inputPanel.add(resourceField);
         inputPanel.add(userLabel);
@@ -112,12 +106,11 @@ public class GuiView extends JFrame {
         
         add(inputPanel, BorderLayout.NORTH);
         
-        // Complex component: JTable with scrollable container
         String[] columnNames = {"Resource", "User", "Start Hour", "End Hour"};
         tableModel = new DefaultTableModel(columnNames, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                return false; // Table cells are read-only
+                return false; 
             }
         };
         reservationsTable = new JTable(tableModel);

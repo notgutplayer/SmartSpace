@@ -4,9 +4,9 @@
  */
 
 /**
- * Handles presentation and user console communication.
+ * Handles presentation and user GUI communication.
  *
  * @author Paweł Kłosek
- * @version 1.0
+ * @version 2.0
  */
 package com.mycompany.smartspace.view;

@@ -8,7 +8,7 @@ package com.mycompany.smartspace.model;
  * Represents a single reservation in the SmartSpace system.
  *
  * @author Paweł Kłosek
- * @version 1.0
+ * @version 2.0
  */
 public class Reservation {
     /** Identifier of the reserved resource (room, desk name).*/

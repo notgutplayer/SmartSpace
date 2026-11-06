@@ -8,7 +8,7 @@ package com.mycompany.smartspace.model;
  * Custom checked exception thrown when a reservation conflict or invalid data occurs.
  * 
  * @author Paweł Kłosek
- * @version 1.0
+ * @version 2.0
  */
 public class SmartSpaceException extends Exception{
     /**
