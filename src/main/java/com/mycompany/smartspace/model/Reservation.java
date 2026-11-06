@@ -12,16 +12,16 @@ package com.mycompany.smartspace.model;
  */
 public class Reservation {
     /** Identifier of the reserved resource (room, desk name).*/
-    private String resourceId;
+    private final String resourceId;
     
     /** Name or identifier of the user making the reservation.*/
-    private String user;
+    private final String user;
     
     /** Start hour of the reservation in 24h format .*/
-    private int startHour;
+    private final int startHour;
     
     /** End hour of the reservation in 24h format .*/
-    private int endHour;
+    private final int endHour;
     
     
     /**
@@ -74,5 +74,14 @@ public class Reservation {
      */
     public String getDetails(){
         return "Resource: " + resourceId + "| User: " + user + "| Hours: " + startHour + ":00-" + endHour +":00";
+    }
+    
+    /**
+     * Retrieves the reservation user name.
+     * 
+     * @return User name string.
+     */
+    public String getUser() {
+        return user;
     }
 }

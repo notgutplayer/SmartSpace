@@ -4,10 +4,10 @@
  */
 package com.mycompany.smartspace.controller;
 
+import com.mycompany.smartspace.model.SmartSpaceException;
 import com.mycompany.smartspace.model.SpaceManager;
 import com.mycompany.smartspace.view.GuiView;
 import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 
 /**
  * Main application controller coordinating interaction between SpaceManager (model) and GuiView (view).
@@ -18,10 +18,10 @@ import java.awt.event.ActionListener;
 public class MainController {
     
     /** Reference to the business model. */
-    private SpaceManager model;
+    private final SpaceManager model;
     
     /** Reference to the graphical user interface view. */
-    private GuiView view;
+    private final GuiView view;
     
     /**
      * Constructs MainController initializing model and GUI view.
@@ -32,50 +32,29 @@ public class MainController {
     }
     
     /**
-     * Starts execution, processes CLI arguments if present, and launches the GUI.
+     * Starts execution, applies CLI arguments as initial values, and launches the GUI.
      * 
      * @param args Command-line arguments passed to the program.
      */
     public void start(String[] args) {
+        // CLI arguments set initial values of the GUI controls
         if (args != null && args.length == 4) {
-            handleCommandLineArguments(args);
+            view.setInitialInputValues(args[0], args[1], args[2], args[3]);
         } else if (args != null && args.length > 0) {
-            System.err.println("Invalid number of CLI parameters. Launching interactive GUI fallback.");
+            view.showErrorDialog("Invalid number of CLI arguments provided (" + args.length + "). Exactly 4 arguments are expected.");
         }
         
-        view.setAddButtonListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                handleAddReservation();
-            }
+        view.setAddButtonListener((ActionEvent e) -> {
+            handleAddReservation();
         });
         
         view.updateReservationsDisplay(model.getReservations());
         view.setVisible(true);
     }
-    
-    /**
-     * Processes input provided via command line arguments.
-     * 
-     * @param args Command-line arguments.
-     */
-    private void handleCommandLineArguments(String[] args) {
-        try {
-            String resourceId = args[0];
-            String user = args[1];
-            int startHour = Integer.parseInt(args[2]);
-            int endHour = Integer.parseInt(args[3]);
-            
-            model.addReservation(resourceId, user, startHour, endHour);
-            System.out.println("Successfully registered reservation from CLI parameters.");
-        } catch (Exception e) {
-            System.err.println("Failed to process CLI parameters: " + e.getMessage());
-        }
-    }
 
     /**
      * Handles the logic when the add button is clicked in the GUI.
-     * Error handling is minimal as per prototype requirements.
+     * Exceptions are reported graphically via dialog windows.
      */
     private void handleAddReservation() {
         try {
@@ -87,9 +66,11 @@ public class MainController {
             model.addReservation(resourceId, user, startHour, endHour);
             view.updateReservationsDisplay(model.getReservations());
             view.clearInputs();
-        } catch (Exception ex) {
-            System.err.println("Failed to add reservation: " + ex.getMessage());
+            view.showInfoDialog("Reservation successfully registered!");
+        } catch (NumberFormatException ex) {
+            view.showErrorDialog("Hours must be valid integer values.");
+        } catch (SmartSpaceException ex) {
+            view.showErrorDialog(ex.getMessage());
         }
     }
-    
 }
