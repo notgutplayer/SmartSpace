@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.smartspace.view;
 
 import com.mycompany.smartspace.model.Reservation;
@@ -10,6 +6,7 @@ import java.awt.GridLayout;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
 import java.util.List;
+import java.util.Vector;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -22,32 +19,19 @@ import javax.swing.table.DefaultTableModel;
 
 /**
  * Graphical User Interface view using Swing components for the SmartSpace application.
- * Fully compliant with accessibility standards and complex component requirements.
+ * All arrays have been replaced with Collections (Vectors).
  * 
  * @author Paweł Kłosek
- * @version 2.0
+ * @version 3.0
  */
 public class GuiView extends JFrame {
     
-    /** Text field for entering the resource identifier. */
     private final JTextField resourceField;
-    
-    /** Text field for entering the name of the user. */
     private final JTextField userField;
-    
-    /** Text field for entering the starting hour of the reservation. */
     private final JTextField startHourField;
-    
-    /** Text field for entering the ending hour of the reservation. */
     private final JTextField endHourField;
-    
-    /** Button that triggers the registration of a new reservation. */
     private final JButton addButton;
-    
-    /** Complex component displaying registered reservations in a tabular format. */
     private final JTable reservationsTable;
-    
-    /** Table model backing the reservations JTable component. */
     private final DefaultTableModel tableModel;
     
     /**
@@ -106,7 +90,7 @@ public class GuiView extends JFrame {
         
         add(inputPanel, BorderLayout.NORTH);
         
-        String[] columnNames = {"Resource", "User", "Start Hour", "End Hour"};
+        Vector<String> columnNames = new Vector<>(List.of("Resource", "User", "Start Hour", "End Hour"));
         tableModel = new DefaultTableModel(columnNames, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -126,59 +110,15 @@ public class GuiView extends JFrame {
         setLocationRelativeTo(null);
     }
     
-    /**
-     * Attaches an action listener to the add button.
-     * 
-     * @param listener Action listener supplied by the controller.
-     */
     public void setAddButtonListener(ActionListener listener) {
         addButton.addActionListener(listener);
     }
 
-    /**
-     * Retrieves the resource input text.
-     * 
-     * @return Resource string.
-     */
-    public String getResourceInput() { 
-        return resourceField.getText(); 
-    }
-
-    /** 
-     * Retrieves the user input text.
-     * 
-     * @return User name string.
-     */
-    public String getUserInput() { 
-        return userField.getText(); 
-    }
-
-    /** 
-     * Retrieves the start hour input text.
-     * 
-     * @return Start hour text.
-     */
-    public String getStartHourInput() { 
-        return startHourField.getText(); 
-    }
-
-    /** 
-     * Retrieves the end hour input text.
-     * 
-     * @return End hour text.
-     */
-    public String getEndHourInput() { 
-        return endHourField.getText(); 
-    }
+    public String getResourceInput() { return resourceField.getText(); }
+    public String getUserInput() { return userField.getText(); }
+    public String getStartHourInput() { return startHourField.getText(); }
+    public String getEndHourInput() { return endHourField.getText(); }
     
-    /**
-     * Populates input fields with initial values passed via command-line arguments.
-     * 
-     * @param resource Initial resource identifier.
-     * @param user     Initial user name.
-     * @param start    Initial start hour string.
-     * @param end      Initial end hour string.
-     */
     public void setInitialInputValues(String resource, String user, String start, String end) {
         resourceField.setText(resource);
         userField.setText(user);
@@ -186,46 +126,27 @@ public class GuiView extends JFrame {
         endHourField.setText(end);
     }
 
-    /**
-     * Updates the JTable with current reservation records.
-     * 
-     * @param reservations List of reservations retrieved from the model.
-     */
     public void updateReservationsDisplay(List<Reservation> reservations) {
-        tableModel.setRowCount(0); // Clear current rows
+        tableModel.setRowCount(0); 
         for (Reservation res : reservations) {
-            Object[] rowData = {
-                res.getResourceId(),
-                res.getUser(),
-                res.getStartHour() + ":00",
-                res.getEndHour() + ":00"
-            };
+            Vector<Object> rowData = new Vector<>(List.of(
+                res.resourceId(),
+                res.user(),
+                res.startHour() + ":00",
+                res.endHour() + ":00"
+            ));
             tableModel.addRow(rowData);
         }
     }
     
-    /**
-     * Displays an error message dialog graphically.
-     * Ensures console remains entirely clean.
-     * 
-     * @param errorMessage Description of the error.
-     */
     public void showErrorDialog(String errorMessage) {
         JOptionPane.showMessageDialog(this, errorMessage, "Error", JOptionPane.ERROR_MESSAGE);
     }
 
-    /**
-     * Displays an informational message dialog graphically.
-     * 
-     * @param infoMessage Description of the event.
-     */
     public void showInfoDialog(String infoMessage) {
         JOptionPane.showMessageDialog(this, infoMessage, "Information", JOptionPane.INFORMATION_MESSAGE);
     }
     
-    /**
-     * Clears all input fields and refocuses the first field.
-     */
     public void clearInputs() {
         resourceField.setText("");
         userField.setText("");

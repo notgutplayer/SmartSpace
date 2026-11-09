@@ -1,47 +1,41 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.smartspace.controller;
 
 import com.mycompany.smartspace.model.SmartSpaceException;
 import com.mycompany.smartspace.model.SpaceManager;
 import com.mycompany.smartspace.view.GuiView;
 import java.awt.event.ActionEvent;
+import java.util.List;
+import lombok.extern.java.Log;
 
 /**
- * Main application controller coordinating interaction between SpaceManager (model) and GuiView (view).
+ * Main application controller coordinating interaction between SpaceManager and GuiView.
+ * Leverages Lombok @Log to automatically provide a Logger instance.
  * 
  * @author Paweł Kłosek
- * @version 2.0
+ * @version 3.0
  */
+@Log
 public class MainController {
     
-    /** Reference to the business model. */
-    private final SpaceManager model;
-    
-    /** Reference to the graphical user interface view. */
-    private final GuiView view;
+    private final SpaceManager model = new SpaceManager();
+    private final GuiView view = new GuiView();
     
     /**
-     * Constructs MainController initializing model and GUI view.
+     * Constructs MainController.
      */
-    public MainController() {
-        this.model = new SpaceManager();
-        this.view = new GuiView();
-    }
+    public MainController() {}
     
     /**
-     * Starts execution, applies CLI arguments as initial values, and launches the GUI.
+     * Starts execution, applies CLI arguments (now as a Collection) as initial values, and launches the GUI.
      * 
-     * @param args Command-line arguments passed to the program.
+     * @param args Command-line arguments passed to the program converted to a List.
      */
-    public void start(String[] args) {
-        // CLI arguments set initial values of the GUI controls
-        if (args != null && args.length == 4) {
-            view.setInitialInputValues(args[0], args[1], args[2], args[3]);
-        } else if (args != null && args.length > 0) {
-            view.showErrorDialog("Invalid number of CLI arguments provided (" + args.length + "). Exactly 4 arguments are expected.");
+    public void start(List<String> args) {
+        if (args != null && args.size() == 4) {
+            view.setInitialInputValues(args.get(0), args.get(1), args.get(2), args.get(3));
+        } else if (args != null && !args.isEmpty()) {
+            log.warning("Invalid number of CLI arguments provided. Exactly 4 arguments are expected.");
+            view.showErrorDialog("Invalid number of CLI arguments provided (" + args.size() + "). Exactly 4 arguments are expected.");
         }
         
         view.setAddButtonListener((ActionEvent e) -> {
@@ -54,7 +48,7 @@ public class MainController {
 
     /**
      * Handles the logic when the add button is clicked in the GUI.
-     * Exceptions are reported graphically via dialog windows.
+     * Exceptions are reported graphically and logged using Lombok generated logger.
      */
     private void handleAddReservation() {
         try {
@@ -67,10 +61,14 @@ public class MainController {
             view.updateReservationsDisplay(model.getReservations());
             view.clearInputs();
             view.showInfoDialog("Reservation successfully registered!");
+            log.info(() -> "Successfully added reservation for resource: " + resourceId);
+            
         } catch (NumberFormatException ex) {
             view.showErrorDialog("Hours must be valid integer values.");
+            log.warning(() -> "Failed to parse hours: " + ex.getMessage());
         } catch (SmartSpaceException ex) {
             view.showErrorDialog(ex.getMessage());
+            log.warning(() -> "Business logic error during reservation: " + ex.getMessage());
         }
     }
 }
