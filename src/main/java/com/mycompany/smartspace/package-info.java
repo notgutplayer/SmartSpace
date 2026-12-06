@@ -7,6 +7,6 @@
  * Root package containing the entry point class for the SmartSpace application.
  *
  * @author Paweł Kłosek
- * @version 1.0
+ * @version 3.1
  */
 package com.mycompany.smartspace;
