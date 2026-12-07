@@ -34,14 +34,16 @@ public class MainController {
      * @param args Command-line arguments converted to a List.
      */
     public void start(List<String> args) {
-        if (args != null && args.size() == 4) {
-            view.setInitialInputValues(args.get(0), ResourceType.ROOM, args.get(1), args.get(2), args.get(3));
-        } else if (args != null && args.size() == 5) {
-            ResourceType parsedType = parseResourceType(args.get(4));
-            view.setInitialInputValues(args.get(0), parsedType, args.get(1), args.get(2), args.get(3));
-        } else if (args != null && !args.isEmpty()) {
-            log.warning("Invalid number of CLI arguments provided: " + args.size());
-            view.showErrorDialog("Invalid number of CLI arguments (" + args.size() + "). Expected 4 (or 5 with resource type).");
+        if (args != null) {
+            if (args.size() == 4) {
+                view.setInitialInputValues(args.get(0), ResourceType.ROOM, args.get(1), args.get(2), args.get(3));
+            } else if (args.size() == 5) {
+                ResourceType parsedType = parseResourceType(args.get(4));
+                view.setInitialInputValues(args.get(0), parsedType, args.get(1), args.get(2), args.get(3));
+            } else if (!args.isEmpty()) {
+                log.warning("Invalid number of CLI arguments provided: " + args.size());
+                view.showErrorDialog("Invalid number of CLI arguments (" + args.size() + "). Expected 4 (or 5 with resource type).");
+            }
         }
 
         view.setAddButtonListener(e -> handleAddReservation());

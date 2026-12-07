@@ -27,7 +27,6 @@
             <scope>provided</scope>
         </dependency>
 
-        <!-- JUnit 5 do testów jednostkowych -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
@@ -54,7 +53,6 @@
                 </configuration>
             </plugin>
 
-            <!-- Wtyczka uruchamiająca testy JUnit 5 -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>

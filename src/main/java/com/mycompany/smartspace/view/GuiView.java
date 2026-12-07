@@ -288,7 +288,6 @@ public class GuiView extends JFrame {
      */
     public void updateReservationsDisplay(List<Reservation> reservations) {
         tableModel.setRowCount(0);
-        // Enhanced for-each loop iterating over the typed collection
         for (Reservation res : reservations) {
             Vector<Object> rowData = new Vector<>(List.of(
                     res.resourceId(),

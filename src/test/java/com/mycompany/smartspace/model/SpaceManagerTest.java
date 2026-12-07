@@ -1,218 +1,285 @@
 package com.mycompany.smartspace.model;
 
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Unit tests for {@link SpaceManager} covering valid, invalid (exception-throwing),
- * and boundary cases for all public business methods.
+ * Parameterized unit tests for {@link SpaceManager} covering valid,
+ * domain-boundary, and exception-throwing cases for all public business methods.
  *
  * @author Paweł Kłosek
  * @version 4.0
  */
 public class SpaceManagerTest {
 
-    /** Tested SpaceManager instance reinitialized before each test. */
     private SpaceManager manager;
 
-    /**
-     * Initializes a fresh SpaceManager instance before every test case.
-     */
     @BeforeEach
     public void setUp() {
         manager = new SpaceManager();
     }
 
-    // =========================================================================
-    // addReservation() - SYTUACJE POPRAWNE
-    // =========================================================================
+    // Verifies adding valid reservations across all resource categories and checks stored field values.
+    @ParameterizedTest
+    @CsvSource(textBlock = """
+            Room-101, ROOM, JanKowalski, 9, 11
+            Desk-05, DESK, AnnaNowak, 8, 16
+            Projector-HD, EQUIPMENT, PiotrZielinski, 13, 15
+            Parking-A1, OTHER, MarekKowal, 7, 18
+            """)
+    public void testAddReservationValid(
+            String resourceId,
+            ResourceType resourceType,
+            String user,
+            int startHour,
+            int endHour) {
 
-    /**
-     * Verifies adding a standard valid reservation.
-     */
-    @Test
-    public void testAddReservationValid() {
-        assertDoesNotThrow(() ->
-                manager.addReservation("Room-101", ResourceType.ROOM, "JanKowalski", 9, 11));
+        assertDoesNotThrow(
+                () -> manager.addReservation(resourceId, resourceType, user, startHour, endHour),
+                "Valid reservation should be added without throwing an exception.");
 
         List<Reservation> result = manager.getReservations();
-        assertEquals(1, result.size());
-        assertEquals("Room-101", result.get(0).resourceId());
-        assertEquals(ResourceType.ROOM, result.get(0).resourceType());
-        assertEquals("JanKowalski", result.get(0).user());
-        assertEquals(9, result.get(0).startHour());
-        assertEquals(11, result.get(0).endHour());
+        assertEquals(1, result.size(), "Manager should contain exactly one reservation after adding a valid entry.");
+        Reservation stored = result.get(0);
+        assertEquals(resourceId, stored.resourceId(), "Stored resource ID should match the input value.");
+        assertEquals(resourceType, stored.resourceType(), "Stored resource type should match the input value.");
+        assertEquals(user, stored.user(), "Stored user name should match the input value.");
+        assertEquals(startHour, stored.startHour(), "Stored start hour should match the input value.");
+        assertEquals(endHour, stored.endHour(), "Stored end hour should match the input value.");
     }
 
-    /**
-     * Verifies adding multiple non-overlapping reservations for the same and different resources.
-     */
-    @Test
-    public void testAddMultipleValidReservations() {
-        assertDoesNotThrow(() -> {
-            manager.addReservation("Room-101", ResourceType.ROOM, "Anna", 8, 10);
-            manager.addReservation("Room-101", ResourceType.ROOM, "Piotr", 14, 16);
-            manager.addReservation("Desk-05", ResourceType.DESK, "Marek", 8, 10);
-        });
+    // Verifies domain boundary hours: full day (0-24) and minimal 1-hour slots at day edges (0-1, 23-24).
+    @ParameterizedTest
+    @CsvSource(textBlock = """
+            Room-FullDay, ROOM, UserA, 0, 24
+            Desk-Early, DESK, UserB, 0, 1
+            Desk-Late, DESK, UserC, 23, 24
+            """)
+    public void testAddReservationBoundaryHours(
+            String resourceId,
+            ResourceType resourceType,
+            String user,
+            int startHour,
+            int endHour) {
 
-        assertEquals(3, manager.getReservations().size());
+        assertDoesNotThrow(
+                () -> manager.addReservation(resourceId, resourceType, user, startHour, endHour),
+                "Reservation with valid domain boundary hours should be accepted.");
+
+        List<Reservation> result = manager.getReservations();
+        assertEquals(1, result.size(), "Manager should store the boundary-hour reservation.");
+        assertEquals(startHour, result.get(0).startHour(), "Stored start hour should match boundary value.");
+        assertEquals(endHour, result.get(0).endHour(), "Stored end hour should match boundary value.");
     }
 
-    // =========================================================================
-    // addReservation() - SYTUACJE GRANICZNE
-    // =========================================================================
+    // Verifies adjacent (touching) intervals on the same resource and identical intervals on different resources do not conflict.
+    @ParameterizedTest
+    @CsvSource(textBlock = """
+            Room-101, ROOM, UserBefore, 8, 10
+            Room-101, ROOM, UserAfter, 12, 14
+            Desk-01, DESK, UserOtherResource, 10, 12
+            """)
+    public void testAddReservationNonConflictingIntervals(
+            String resourceId,
+            ResourceType resourceType,
+            String user,
+            int startHour,
+            int endHour) throws SmartSpaceException {
 
-    /**
-     * Verifies boundary hours: full day (0-24) and minimal 1-hour slots (0-1, 23-24).
-     */
-    @Test
-    public void testAddReservationBoundaryHours() {
-        assertDoesNotThrow(() -> {
-            manager.addReservation("Room-FullDay", ResourceType.ROOM, "UserA", 0, 24);
-            manager.addReservation("Desk-Early", ResourceType.DESK, "UserB", 0, 1);
-            manager.addReservation("Desk-Late", ResourceType.DESK, "UserC", 23, 24);
-        });
+        manager.addReservation("Room-101", ResourceType.ROOM, "BaseUser", 10, 12);
 
-        assertEquals(3, manager.getReservations().size());
+        assertDoesNotThrow(
+                () -> manager.addReservation(resourceId, resourceType, user, startHour, endHour),
+                "Adjacent or different-resource reservations must not trigger a conflict.");
+
+        assertEquals(2, manager.getReservations().size(), "Manager should contain both non-conflicting reservations.");
     }
 
-    /**
-     * Verifies adjacent (touching) reservations on the same resource do not conflict
-     * (endHour of one equals startHour of the next).
-     */
-    @Test
-    public void testAddReservationTouchingIntervalsAllowed() {
-        assertDoesNotThrow(() -> {
-            manager.addReservation("Room-101", ResourceType.ROOM, "User1", 10, 12);
-            manager.addReservation("Room-101", ResourceType.ROOM, "User2", 12, 14);
-            manager.addReservation("Room-101", ResourceType.ROOM, "User3", 8, 10);
-        });
-
-        assertEquals(3, manager.getReservations().size());
+    // Supplies resource IDs and user names padded with leading/trailing spaces or tabs along with expected trimmed values.
+    private static Stream<Arguments> whitespaceInputsProvider() {
+        return Stream.of(
+                Arguments.of("  Room-101  ", "  Jan  ", "Room-101", "Jan"),
+                Arguments.of("\tDesk-02\t", " Anna ", "Desk-02", "Anna")
+        );
     }
 
-    /**
-     * Verifies leading/trailing whitespace is trimmed before storing and conflict checking.
-     */
-    @Test
-    public void testAddReservationTrimsWhitespace() {
-        assertDoesNotThrow(() ->
-                manager.addReservation("  Room-101  ", ResourceType.ROOM, "  Jan  ", 9, 10));
+    // Verifies leading and trailing whitespace is trimmed from resource ID and user name before storing.
+    @ParameterizedTest
+    @MethodSource("whitespaceInputsProvider")
+    public void testAddReservationTrimsWhitespace(
+            String rawResourceId,
+            String rawUser,
+            String expectedResourceId,
+            String expectedUser) {
+
+        assertDoesNotThrow(
+                () -> manager.addReservation(rawResourceId, ResourceType.ROOM, rawUser, 9, 10),
+                "Reservation with surrounding whitespace should be trimmed and accepted.");
 
         Reservation stored = manager.getReservations().get(0);
-        assertEquals("Room-101", stored.resourceId());
-        assertEquals("Jan", stored.user());
+        assertEquals(expectedResourceId, stored.resourceId(), "Resource ID should be trimmed of surrounding whitespace.");
+        assertEquals(expectedUser, stored.user(), "User name should be trimmed of surrounding whitespace.");
     }
 
-    // =========================================================================
-    // addReservation() - SYTUACJE NIEPOPRAWNE (WYJĄTKI)
-    // =========================================================================
-
-    /**
-     * Verifies NullPointerException thrown by Lombok @NonNull for null arguments.
-     */
-    @Test
-    public void testAddReservationNullArgumentsThrowNPE() {
-        assertThrows(NullPointerException.class, () ->
-                manager.addReservation(null, ResourceType.ROOM, "Jan", 9, 11));
-        assertThrows(NullPointerException.class, () ->
-                manager.addReservation("Room-101", null, "Jan", 9, 11));
-        assertThrows(NullPointerException.class, () ->
-                manager.addReservation("Room-101", ResourceType.ROOM, null, 9, 11));
+    // Supplies combinations where one required @NonNull argument (resourceId, resourceType, or user) is null.
+    private static Stream<Arguments> nullArgumentsProvider() {
+        return Stream.of(
+                Arguments.of(null, ResourceType.ROOM, "Jan"),
+                Arguments.of("Room-101", null, "Jan"),
+                Arguments.of("Room-101", ResourceType.ROOM, null)
+        );
     }
 
-    /**
-     * Verifies SmartSpaceException when resource ID or user name is empty or whitespace-only.
-     */
-    @Test
-    public void testAddReservationEmptyOrBlankStringsThrowException() {
-        assertThrows(SmartSpaceException.class, () ->
-                manager.addReservation("", ResourceType.ROOM, "Jan", 9, 11));
-        assertThrows(SmartSpaceException.class, () ->
-                manager.addReservation("   ", ResourceType.ROOM, "Jan", 9, 11));
-        assertThrows(SmartSpaceException.class, () ->
-                manager.addReservation("Room-101", ResourceType.ROOM, "", 9, 11));
-        assertThrows(SmartSpaceException.class, () ->
-                manager.addReservation("Room-101", ResourceType.ROOM, "   ", 9, 11));
+    // Verifies Lombok @NonNull throws NullPointerException when any required reference argument is null.
+    @ParameterizedTest
+    @MethodSource("nullArgumentsProvider")
+    public void testAddReservationNullArgumentsThrowNPE(
+            String resourceId,
+            ResourceType resourceType,
+            String user) {
+
+        assertThrows(
+                NullPointerException.class,
+                () -> manager.addReservation(resourceId, resourceType, user, 9, 11),
+                "Passing null for a @NonNull parameter must throw NullPointerException.");
     }
 
-    /**
-     * Verifies SmartSpaceException for invalid and out-of-range hour boundaries.
-     */
-    @Test
-    public void testAddReservationInvalidHoursThrowException() {
-        assertThrows(SmartSpaceException.class, () ->
-                manager.addReservation("Room-101", ResourceType.ROOM, "Jan", -1, 10));
-        assertThrows(SmartSpaceException.class, () ->
-                manager.addReservation("Room-101", ResourceType.ROOM, "Jan", 10, 25));
-        assertThrows(SmartSpaceException.class, () ->
-                manager.addReservation("Room-101", ResourceType.ROOM, "Jan", 10, 10));
-        assertThrows(SmartSpaceException.class, () ->
-                manager.addReservation("Room-101", ResourceType.ROOM, "Jan", 14, 12));
+    // Supplies empty or whitespace-only strings for resourceId or user name.
+    private static Stream<Arguments> blankStringsProvider() {
+        return Stream.of(
+                Arguments.of("", "Jan"),
+                Arguments.of("   ", "Jan"),
+                Arguments.of("Room-101", ""),
+                Arguments.of("Room-101", "   ")
+        );
     }
 
-    /**
-     * Verifies SmartSpaceException on overlapping intervals (including case-insensitive resource ID).
-     */
-    @Test
-    public void testAddReservationTimeConflictThrowsException() throws SmartSpaceException {
+    // Verifies SmartSpaceException is thrown when resource ID or user name is empty or contains only whitespace.
+    @ParameterizedTest
+    @MethodSource("blankStringsProvider")
+    public void testAddReservationBlankStringsThrowException(String resourceId, String user) {
+        assertThrows(
+                SmartSpaceException.class,
+                () -> manager.addReservation(resourceId, ResourceType.ROOM, user, 9, 11),
+                "Empty or blank resource ID or user name must throw SmartSpaceException.");
+    }
+
+    // Verifies SmartSpaceException for domain-invalid hour ranges (below 0, above 24, zero-length, or reversed).
+    @ParameterizedTest
+    @CsvSource(textBlock = """
+            -1, 10
+            10, 25
+            10, 10
+            14, 12
+            0, 0
+            24, 24
+            """)
+    public void testAddReservationInvalidHoursThrowException(int startHour, int endHour) {
+        assertThrows(
+                SmartSpaceException.class,
+                () -> manager.addReservation("Room-101", ResourceType.ROOM, "Jan", startHour, endHour),
+                "Invalid hour range (" + startHour + "-" + endHour + ") must throw SmartSpaceException.");
+    }
+
+    // Verifies SmartSpaceException when a new reservation overlaps an existing one (10-14), including case-insensitive IDs.
+    @ParameterizedTest
+    @CsvSource(textBlock = """
+            Room-101, 13, 15
+            room-101, 9, 11
+            ROOM-101, 11, 12
+            Room-101, 8, 16
+            Room-101, 10, 14
+            """)
+    public void testAddReservationTimeConflictThrowsException(
+            String conflictingResourceId,
+            int startHour,
+            int endHour) throws SmartSpaceException {
+
         manager.addReservation("Room-101", ResourceType.ROOM, "Jan", 10, 14);
 
-        assertThrows(SmartSpaceException.class, () ->
-                manager.addReservation("Room-101", ResourceType.ROOM, "Anna", 13, 15));
-        assertThrows(SmartSpaceException.class, () ->
-                manager.addReservation("room-101", ResourceType.ROOM, "Piotr", 9, 11));
-        assertThrows(SmartSpaceException.class, () ->
-                manager.addReservation("ROOM-101", ResourceType.ROOM, "Ewa", 11, 12));
+        assertThrows(
+                SmartSpaceException.class,
+                () -> manager.addReservation(conflictingResourceId, ResourceType.ROOM, "Anna", startHour, endHour),
+                "Overlapping reservation for " + conflictingResourceId + " (" + startHour + "-" + endHour + ") must throw SmartSpaceException.");
     }
 
-    // =========================================================================
-    // filterReservations() - SYTUACJE POPRAWNE, GRANICZNE I NIEPOPRAWNE
-    // =========================================================================
+    // Supplies query string, ResourceType filter, and expected match count against 3 seeded reservations.
+    private static Stream<Arguments> filterCriteriaProvider() {
+        return Stream.of(
+                Arguments.of("Room", null, 2),
+                Arguments.of(null, ResourceType.DESK, 1),
+                Arguments.of("101", ResourceType.ROOM, 1),
+                Arguments.of(null, null, 3),
+                Arguments.of("   ", null, 3),
+                Arguments.of("room", ResourceType.ROOM, 2),
+                Arguments.of("NonExistent", null, 0)
+        );
+    }
 
-    /**
-     * Verifies filtering by resource name substring, by ResourceType, and by both combined.
-     */
-    @Test
-    public void testFilterReservationsValidCriteria() throws SmartSpaceException {
+    // Verifies stream-based filtering by substring, resource type, combined criteria, blank/null inputs, and case-insensitivity.
+    @ParameterizedTest
+    @MethodSource("filterCriteriaProvider")
+    public void testFilterReservations(String query, ResourceType typeFilter, int expectedCount) throws SmartSpaceException {
         manager.addReservation("Room-101", ResourceType.ROOM, "Jan", 9, 10);
         manager.addReservation("Room-202", ResourceType.ROOM, "Anna", 10, 12);
         manager.addReservation("Desk-101", ResourceType.DESK, "Piotr", 8, 16);
 
-        assertEquals(2, manager.filterReservations("Room", null).size());
-        assertEquals(1, manager.filterReservations(null, ResourceType.DESK).size());
-        assertEquals(1, manager.filterReservations("101", ResourceType.ROOM).size());
+        List<Reservation> filtered = manager.filterReservations(query, typeFilter);
+        assertEquals(
+                expectedCount,
+                filtered.size(),
+                "Filter (query='" + query + "', type=" + typeFilter + ") should return " + expectedCount + " reservation(s).");
     }
 
-    /**
-     * Verifies boundary cases: empty manager, null/blank filters, case-insensitivity, and no matches.
-     */
-    @Test
-    public void testFilterReservationsBoundaryCases() throws SmartSpaceException {
-        assertTrue(manager.filterReservations("Room", ResourceType.ROOM).isEmpty());
-
-        manager.addReservation("Projector-HD", ResourceType.EQUIPMENT, "Jan", 12, 14);
-
-        assertEquals(1, manager.filterReservations(null, null).size());
-        assertEquals(1, manager.filterReservations("   ", null).size());
-
-        assertEquals(1, manager.filterReservations("projector", ResourceType.EQUIPMENT).size());
-
-        assertTrue(manager.filterReservations("NonExistent", null).isEmpty());
+    // Supplies filter criteria combinations tested against an empty SpaceManager.
+    private static Stream<Arguments> emptyManagerFilterProvider() {
+        return Stream.of(
+                Arguments.of(null, null),
+                Arguments.of("Room", null),
+                Arguments.of(null, ResourceType.ROOM),
+                Arguments.of("Room", ResourceType.ROOM)
+        );
     }
 
-    /**
-     * Verifies that the list returned by filterReservations() is unmodifiable and throws
-     * UnsupportedOperationException on modification attempts.
-     */
-    @Test
-    public void testFilterReservationsReturnsUnmodifiableList() throws SmartSpaceException {
+    // Verifies filtering an empty manager always returns an empty list regardless of filter criteria.
+    @ParameterizedTest
+    @MethodSource("emptyManagerFilterProvider")
+    public void testFilterReservationsOnEmptyManager(String query, ResourceType typeFilter) {
+        assertTrue(
+                manager.filterReservations(query, typeFilter).isEmpty(),
+                "Filtering an empty SpaceManager must return an empty list.");
+    }
+
+    // Supplies filter criteria used to verify that the returned list is unmodifiable.
+    private static Stream<Arguments> unmodifiableFilterProvider() {
+        return Stream.of(
+                Arguments.of("Room", null),
+                Arguments.of(null, ResourceType.DESK),
+                Arguments.of(null, null)
+        );
+    }
+
+    // Verifies that the list returned by filterReservations() rejects structural modifications with UnsupportedOperationException.
+    @ParameterizedTest
+    @MethodSource("unmodifiableFilterProvider")
+    public void testFilterReservationsReturnsUnmodifiableList(String query, ResourceType typeFilter) throws SmartSpaceException {
         manager.addReservation("Room-101", ResourceType.ROOM, "Jan", 9, 11);
-        List<Reservation> filtered = manager.filterReservations("Room", null);
+        manager.addReservation("Desk-01", ResourceType.DESK, "Anna", 12, 14);
+        List<Reservation> filtered = manager.filterReservations(query, typeFilter);
 
-        Reservation extra = new Reservation("Room-999", ResourceType.ROOM, "Test", 12, 13);
-        assertThrows(UnsupportedOperationException.class, () -> filtered.add(extra));
+        Reservation extra = new Reservation("Room-999", ResourceType.ROOM, "Test", 15, 16);
+        assertThrows(
+                UnsupportedOperationException.class,
+                () -> filtered.add(extra),
+                "List returned by filterReservations() must be unmodifiable.");
     }
 }

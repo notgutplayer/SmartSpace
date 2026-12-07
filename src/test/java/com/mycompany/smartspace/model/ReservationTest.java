@@ -1,46 +1,85 @@
 package com.mycompany.smartspace.model;
 
-import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+import java.util.stream.Stream;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * Unit tests for {@link Reservation#getDetails()} covering valid, boundary,
- * and exception-throwing scenarios.
+ * Parameterized unit tests for {@link Reservation#getDetails()} covering valid,
+ * domain-boundary, and exception-throwing scenarios.
  *
  * @author Paweł Kłosek
  * @version 4.0
  */
 public class ReservationTest {
 
-    /**
-     * Verifies standard formatting returned by getDetails().
-     */
-    @Test
-    public void testGetDetailsValid() {
-        Reservation res = new Reservation("Room-101", ResourceType.ROOM, "JanKowalski", 9, 11);
-        String expected = "Resource: Room-101 (Conference Room) | User: JanKowalski | Hours: 9:00-11:00";
+    // Verifies standard getDetails() formatting across all ResourceType categories.
+    @ParameterizedTest
+    @CsvSource(textBlock = """
+            Room-101, ROOM, JanKowalski, 9, 11, Resource: Room-101 (Conference Room) | User: JanKowalski | Hours: 9:00-11:00
+            Desk-05, DESK, AnnaNowak, 8, 16, Resource: Desk-05 (Workstation / Desk) | User: AnnaNowak | Hours: 8:00-16:00
+            Projector-HD, EQUIPMENT, Piotr, 13, 15, Resource: Projector-HD (Shared Equipment) | User: Piotr | Hours: 13:00-15:00
+            Parking-A1, OTHER, Marek, 7, 18, Resource: Parking-A1 (Other Resource) | User: Marek | Hours: 7:00-18:00
+            """)
+    public void testGetDetailsValid(
+            String resourceId,
+            ResourceType resourceType,
+            String user,
+            int startHour,
+            int endHour,
+            String expected) {
 
-        assertEquals(expected, res.getDetails());
+        Reservation res = new Reservation(resourceId, resourceType, user, startHour, endHour);
+        assertEquals(expected, res.getDetails(), "Formatted reservation details should match the expected format.");
     }
 
-    /**
-     * Verifies formatting with boundary hour values (0-24) and empty text fields.
-     */
-    @Test
-    public void testGetDetailsBoundaryValues() {
-        Reservation res = new Reservation("", ResourceType.OTHER, "", 0, 24);
-        String expected = "Resource:  (Other Resource) | User:  | Hours: 0:00-24:00";
-
-        assertEquals(expected, res.getDetails());
+    // Supplies reservations with domain boundary hours (0-24, 0-1, 23-24) and empty text fields.
+    private static Stream<Arguments> boundaryReservationsProvider() {
+        return Stream.of(
+                Arguments.of("", ResourceType.OTHER, "", 0, 24,
+                        "Resource:  (Other Resource) | User:  | Hours: 0:00-24:00"),
+                Arguments.of("Desk-Early", ResourceType.DESK, "UserA", 0, 1,
+                        "Resource: Desk-Early (Workstation / Desk) | User: UserA | Hours: 0:00-1:00"),
+                Arguments.of("Room-Late", ResourceType.ROOM, "UserB", 23, 24,
+                        "Resource: Room-Late (Conference Room) | User: UserB | Hours: 23:00-24:00")
+        );
     }
 
-    /**
-     * Verifies NullPointerException when getDetails() is called on a reservation with null ResourceType.
-     */
-    @Test
-    public void testGetDetailsNullResourceTypeThrowsNPE() {
-        Reservation res = new Reservation("Room-101", null, "Jan", 9, 11);
+    // Verifies getDetails() formatting with domain boundary hours and empty string fields.
+    @ParameterizedTest
+    @MethodSource("boundaryReservationsProvider")
+    public void testGetDetailsBoundaryValues(
+            String resourceId,
+            ResourceType resourceType,
+            String user,
+            int startHour,
+            int endHour,
+            String expected) {
 
-        assertThrows(NullPointerException.class, res::getDetails);
+        Reservation res = new Reservation(resourceId, resourceType, user, startHour, endHour);
+        assertEquals(expected, res.getDetails(), "Formatted details for boundary reservation should match expected output.");
+    }
+
+    // Verifies NullPointerException when getDetails() is called on a reservation whose ResourceType is null.
+    @ParameterizedTest
+    @CsvSource(textBlock = """
+            Room-101, Jan, 9, 11
+            Desk-02, Anna, 0, 24
+            """)
+    public void testGetDetailsNullResourceTypeThrowsNPE(
+            String resourceId,
+            String user,
+            int startHour,
+            int endHour) {
+
+        Reservation res = new Reservation(resourceId, null, user, startHour, endHour);
+        assertThrows(
+                NullPointerException.class,
+                res::getDetails,
+                "Calling getDetails() with a null ResourceType must throw NullPointerException.");
     }
 }
