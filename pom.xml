@@ -16,6 +16,7 @@
         <maven.compiler.release>25</maven.compiler.release>
         <exec.mainClass>com.mycompany.smartspace.SmartSpace</exec.mainClass>
         <lombok.version>1.18.48</lombok.version>
+        <junit.version>5.11.4</junit.version>
     </properties>
 
     <dependencies>
@@ -24,6 +25,14 @@
             <artifactId>lombok</artifactId>
             <version>${lombok.version}</version>
             <scope>provided</scope>
+        </dependency>
+
+        <!-- JUnit 5 do testów jednostkowych -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 
@@ -43,6 +52,13 @@
                         </path>
                     </annotationProcessorPaths>
                 </configuration>
+            </plugin>
+
+            <!-- Wtyczka uruchamiająca testy JUnit 5 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.2</version>
             </plugin>
         </plugins>
     </build>
