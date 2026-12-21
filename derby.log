@@ -1,0 +1,52 @@
+----------------------------------------------------------------
+Mon Dec 21 07:43:53 UTC 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.14.2.0 - (1828579): instance a816c00e-01a2-978e-927a-000009739f18 
+on database directory memory:/home/antigravity/notgutplayer/SmartSpace/smartspace_test_43c6bcf6f6564714aa2a6254bba5d92b with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@639fee48 
+Loaded from file:/home/antigravity/.m2/repository/org/apache/derby/derby/10.14.2.0/derby-10.14.2.0.jar
+java.vendor=Ubuntu
+java.runtime.version=21.0.13.0.3+1-1-24.04.1-Ubuntu
+user.dir=/home/antigravity/notgutplayer/SmartSpace
+os.name=Linux
+os.arch=amd64
+os.version=6.18.65
+derby.system.home=null
+Database Class Loader started - derby.database.classpath=''
+----------------------------------------------------------------
+Mon Dec 21 07:43:54 UTC 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.14.2.0 - (1828579): instance 522b00e8-01a2-978e-927a-000009739f18 
+on database directory memory:/home/antigravity/notgutplayer/SmartSpace/smartspace_test_603a1e50ab1e4697a06310b74f427a06 with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@639fee48 
+Loaded from file:/home/antigravity/.m2/repository/org/apache/derby/derby/10.14.2.0/derby-10.14.2.0.jar
+java.vendor=Ubuntu
+java.runtime.version=21.0.13.0.3+1-1-24.04.1-Ubuntu
+user.dir=/home/antigravity/notgutplayer/SmartSpace
+os.name=Linux
+os.arch=amd64
+os.version=6.18.65
+derby.system.home=null
+Database Class Loader started - derby.database.classpath=''
+----------------------------------------------------------------
+Mon Dec 21 07:43:54 UTC 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.14.2.0 - (1828579): instance eaa841c2-01a2-978e-927a-000009739f18 
+on database directory memory:/home/antigravity/notgutplayer/SmartSpace/smartspace_test_68b92e0076d543048893319df1ae1a4f with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@639fee48 
+Loaded from file:/home/antigravity/.m2/repository/org/apache/derby/derby/10.14.2.0/derby-10.14.2.0.jar
+java.vendor=Ubuntu
+java.runtime.version=21.0.13.0.3+1-1-24.04.1-Ubuntu
+user.dir=/home/antigravity/notgutplayer/SmartSpace
+os.name=Linux
+os.arch=amd64
+os.version=6.18.65
+derby.system.home=null
+Database Class Loader started - derby.database.classpath=''
+----------------------------------------------------------------
+Mon Dec 21 07:43:54 UTC 2026:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.14.2.0 - (1828579): instance f18e829c-01a2-978e-927a-000009739f18 
+on database directory memory:/home/antigravity/notgutplayer/SmartSpace/smartspace_test_299c65f7e9ce450cb6adec6382823c81 with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@639fee48 
+Loaded from file:/home/antigravity/.m2/repository/org/apache/derby/derby/10.14.2.0/derby-10.14.2.0.jar
+java.vendor=Ubuntu
+java.runtime.version=21.0.13.0.3+1-1-24.04.1-Ubuntu
+user.dir=/home/antigravity/notgutplayer/SmartSpace
+os.name=Linux
+os.arch=amd64
+os.version=6.18.65
+derby.system.home=null
+Database Class Loader started - derby.database.classpath=''

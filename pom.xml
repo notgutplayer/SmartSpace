@@ -17,6 +17,8 @@
         <lombok.version>1.18.48</lombok.version>
         <junit.version>5.11.4</junit.version>
         <jakarta.ee.version>11.0.0</jakarta.ee.version>
+        <eclipselink.version>4.0.5</eclipselink.version>
+        <derby.version>10.14.2.0</derby.version>
     </properties>
 
     <dependencies>
@@ -25,6 +27,25 @@
             <artifactId>jakarta.jakartaee-web-api</artifactId>
             <version>${jakarta.ee.version}</version>
             <scope>provided</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.eclipse.persistence</groupId>
+            <artifactId>org.eclipse.persistence.jpa</artifactId>
+            <version>${eclipselink.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.apache.derby</groupId>
+            <artifactId>derbyclient</artifactId>
+            <version>${derby.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.apache.derby</groupId>
+            <artifactId>derby</artifactId>
+            <version>${derby.version}</version>
+            <scope>test</scope>
         </dependency>
 
         <dependency>
