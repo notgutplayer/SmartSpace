@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartSpace - Reservation Management System</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 720px; margin: 32px auto; padding: 0 16px; color: #222; }
+        h1 { margin-bottom: 8px; }
+        section { border: 1px solid #ccc; border-radius: 6px; padding: 16px; margin-bottom: 20px; }
+        label { display: block; margin-top: 10px; font-weight: bold; }
+        input, select { width: 100%; padding: 6px 8px; margin-top: 4px; box-sizing: border-box; }
+        button { margin-top: 14px; padding: 8px 16px; cursor: pointer; }
+        .actions { margin-top: 12px; }
+    </style>
+</head>
+<body>
+    <h1>SmartSpace - Reservation Management System</h1>
+    <p>Web prototype for managing resource reservations (rooms, desks, equipment).</p>
+
+    <section>
+        <h2>New Reservation</h2>
+        <form action="add-reservation" method="post">
+            <label for="resourceId">Resource ID:</label>
+            <input type="text" id="resourceId" name="resourceId" placeholder="e.g., Room-101">
+
+            <label for="resourceType">Resource Type:</label>
+            <select id="resourceType" name="resourceType">
+                <option value="ROOM">Conference Room</option>
+                <option value="DESK">Workstation / Desk</option>
+                <option value="EQUIPMENT">Shared Equipment</option>
+                <option value="OTHER">Other Resource</option>
+            </select>
+
+            <label for="user">User Name:</label>
+            <input type="text" id="user" name="user" placeholder="e.g., JanKowalski">
+
+            <label for="startHour">Start Hour (0-23):</label>
+            <input type="number" id="startHour" name="startHour" placeholder="9">
+
+            <label for="endHour">End Hour (1-24):</label>
+            <input type="number" id="endHour" name="endHour" placeholder="11">
+
+            <button type="submit">Add Reservation</button>
+        </form>
+    </section>
+
+    <section>
+        <h2>Filter Reservations</h2>
+        <form action="reservations" method="get">
+            <label for="query">Search Resource ID:</label>
+            <input type="text" id="query" name="query" placeholder="Leave empty for all resources">
+
+            <label for="filterType">Resource Type:</label>
+            <select id="filterType" name="resourceType">
+                <option value="">All Categories</option>
+                <option value="ROOM">Conference Room</option>
+                <option value="DESK">Workstation / Desk</option>
+                <option value="EQUIPMENT">Shared Equipment</option>
+                <option value="OTHER">Other Resource</option>
+            </select>
+
+            <button type="submit">Filter Reservations</button>
+        </form>
+        <div class="actions">
+            <a href="reservations">View All Reservations</a>
+        </div>
+    </section>
+</body>
+</html>

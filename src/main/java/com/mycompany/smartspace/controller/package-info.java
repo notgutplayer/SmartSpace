@@ -1,7 +1,7 @@
 /**
- * Contains controller logic coordinating views and models.
+ * Contains Jakarta Servlet controllers and web lifecycle listeners coordinating HTML views and the model.
  *
  * @author Paweł Kłosek
- * @version 3.1
+ * @version 5.0
  */
 package com.mycompany.smartspace.controller;
