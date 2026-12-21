@@ -6,7 +6,7 @@ Pracujesz nad projektem akademickim **SmartSpace** — aplikacją webową w Javi
 - **Język:** Java 25 (`<maven.compiler.release>25</maven.compiler.release>`)
 - **Budowanie i pakowanie:** Apache Maven (`<packaging>war</packaging>`, `maven-war-plugin:3.4.0`)
 - **Lombok:** wersja **`1.18.48`** wraz z `maven-compiler-plugin` w wersji **`3.14.1`** (krytyczne dla kompatybilności z JDK 25 — nie obniżaj tych wersji, ponieważ starszy Lombok powoduje błąd kompilatora `TypeTag :: UNKNOWN`).
-- **Warstwa webowa:** Jakarta Servlet API (`jakarta.servlet:jakarta.servlet-api:6.0.0`, `<scope>provided</scope>`) + statyczne formularze HTML (`src/main/webapp/index.html`, `WEB-INF/web.xml`).
+- **Warstwa webowa i serwer:** Jakarta EE 11 Web (`jakarta.platform:jakarta.jakartaee-web-api:11.0.0`, `<scope>provided</scope>`), serwer docelowy **Payara Server 7.2026.11**, statyczne formularze HTML (`src/main/webapp/index.html`, `WEB-INF/web.xml` w wersji 6.1).
 - **Testy:** JUnit 5 (`org.junit.jupiter:junit-jupiter:5.11.4`) + `maven-surefire-plugin:3.5.2`.
 
 ## 2. Architektura i aktualna struktura projektu (`com.mycompany.smartspace`)
@@ -22,7 +22,7 @@ Projekt ściśle przestrzega wzorca **MVC** (Model-View-Controller):
   - `ReservationsServlet.java` — `@WebServlet("/reservations")` + `@Log`, obsługuje wyświetlanie wszystkich oraz filtrowanych rezerwacji (`filterReservations`) i renderuje tabelę HTML z użyciem pętli **`for-each`**.
 - **Widok (`src/main/webapp/`):**
   - `index.html` — formatki HTML do dodawania nowych rezerwacji oraz filtrowania/przeglądania istniejących rezerwacji.
-  - `WEB-INF/web.xml` — deskryptor aplikacji webowej Jakarta EE 10 (Servlet 6.0).
+  - `WEB-INF/web.xml` — deskryptor aplikacji webowej Jakarta EE 11 (Servlet 6.1).
 - **Dokumentacja:** Każdy pakiet zawiera plik `package-info.java`.
 - **Testy (`src/test/java/com/mycompany/smartspace/model/`):**
   - `SpaceManagerTest.java` oraz `ReservationTest.java` — zestaw 14 sparametryzowanych metod testowych JUnit 5 (53 wykonania) pokrywających wszystkie publiczne metody logiki modelu.
@@ -31,7 +31,7 @@ Projekt ściśle przestrzega wzorca **MVC** (Model-View-Controller):
 1. **Całkowity zakaz tablic (`[]`):** W całym kodzie nie wolno używać tablic. Wszędzie używamy kolekcji (`List`, `ArrayList`, `Stream`).
 2. **Obowiązkowy Lombok:** Zachowaj i stosuj adnotacje Lomboka (`@Log`, `@NonNull` itp.) wszędzie tam, gdzie skracają kod.
 3. **Wymagane konstrukcje Javy:** Zachowaj `record` (`Reservation`), `enum` (`ResourceType`), pętle `for-each` oraz strumieniowe przetwarzanie danych (`Stream` + lambdy).
-4. **Architektura webowa MVC (od ćw. 5):** Widok realizowany jest przez formatki HTML (`src/main/webapp/index.html` oraz odpowiedzi HTML), a kontrolery przez serwlety Jakarta (`@WebServlet`). Współdzielony model `SpaceManager` przechowywany jest w `ServletContext` (bez zmiennych globalnych `static`).
+4. **Architektura webowa MVC (od ćw. 5):** Widok realizowany jest przez formatki HTML (`src/main/webapp/index.html` oraz odpowiedzi HTML; w atrybucie `action` znacznika `<form>` nazwę usługi podajemy **bez ukośnika** na początku), a kontrolery przez serwlety Jakarta (`@WebServlet`). Aplikacja działa na **Payara Server 7.2026.11** (Jakarta EE 11 Web). Współdzielony model `SpaceManager` przechowywany jest w `ServletContext` (bez zmiennych globalnych `static`).
 5. **Zakaz wypisywania na konsolę:** W aplikacji i testach nie wolno używać `System.out.println` ani `System.err.println`. Diagnostyka odbywa się przez logger Lomboka (`log`).
 6. **Język kodu i dokumentacji:** Cały kod źródłowy, komentarze, komunikaty UI, wyjątki oraz dokumentacja Javadoc muszą być pisane po **angielsku** (z tagiem `@author Paweł Kłosek`), natomiast ze mną rozmawiaj po **polsku**.
 7. **Testy jednostkowe (JUnit 5):** Każda nowo dodana lub zmodyfikowana publiczna metoda w pakiecie `model` (poza konstruktorami, getterami i setterami) musi posiadać testy jednostkowe obejmujące przypadki poprawne, domenowe graniczne oraz niepoprawne (wymuszające rzucenie wyjątków). Ponadto (od wersji finalnej ćw. 4):

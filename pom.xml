@@ -16,14 +16,14 @@
         <maven.compiler.release>25</maven.compiler.release>
         <lombok.version>1.18.48</lombok.version>
         <junit.version>5.11.4</junit.version>
-        <jakarta.servlet.version>6.0.0</jakarta.servlet.version>
+        <jakarta.ee.version>11.0.0</jakarta.ee.version>
     </properties>
 
     <dependencies>
         <dependency>
-            <groupId>jakarta.servlet</groupId>
-            <artifactId>jakarta.servlet-api</artifactId>
-            <version>${jakarta.servlet.version}</version>
+            <groupId>jakarta.platform</groupId>
+            <artifactId>jakarta.jakartaee-web-api</artifactId>
+            <version>${jakarta.ee.version}</version>
             <scope>provided</scope>
         </dependency>
 
