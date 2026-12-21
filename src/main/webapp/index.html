@@ -12,11 +12,12 @@
         input, select { width: 100%; padding: 6px 8px; margin-top: 4px; box-sizing: border-box; }
         button { margin-top: 14px; padding: 8px 16px; cursor: pointer; }
         .actions { margin-top: 12px; }
+        .actions a { margin-right: 16px; }
     </style>
 </head>
 <body>
     <h1>SmartSpace - Reservation Management System</h1>
-    <p>Web prototype for managing resource reservations (rooms, desks, equipment).</p>
+    <p>Web application for managing resource reservations (rooms, desks, equipment).</p>
 
     <section>
         <h2>New Reservation</h2>
@@ -33,13 +34,13 @@
             </select>
 
             <label for="user">User Name:</label>
-            <input type="text" id="user" name="user" placeholder="e.g., JanKowalski">
+            <input type="text" id="user" name="user" placeholder="e.g., Jan Kowalski">
 
             <label for="startHour">Start Hour (0-23):</label>
-            <input type="number" id="startHour" name="startHour" placeholder="9">
+            <input type="text" id="startHour" name="startHour" placeholder="9">
 
             <label for="endHour">End Hour (1-24):</label>
-            <input type="number" id="endHour" name="endHour" placeholder="11">
+            <input type="text" id="endHour" name="endHour" placeholder="11">
 
             <button type="submit">Add Reservation</button>
         </form>
@@ -64,6 +65,7 @@
         </form>
         <div class="actions">
             <a href="reservations">View All Reservations</a>
+            <a href="reservations?useSavedFilter=true">Apply Saved Category Filter (Cookie)</a>
         </div>
     </section>
 </body>

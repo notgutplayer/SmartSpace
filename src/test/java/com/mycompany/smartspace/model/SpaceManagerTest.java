@@ -17,18 +17,35 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * domain-boundary, and exception-throwing cases for all public business methods.
  *
  * @author Paweł Kłosek
- * @version 4.0
+ * @version 5.1
  */
 public class SpaceManagerTest {
 
+    /** Fresh SpaceManager instance initialized before each test execution. */
     private SpaceManager manager;
 
+    /**
+     * Constructs SpaceManagerTest.
+     */
+    public SpaceManagerTest() {}
+
+    /**
+     * Initializes a fresh {@link SpaceManager} instance before each parameterized test invocation.
+     */
     @BeforeEach
     public void setUp() {
         manager = new SpaceManager();
     }
 
-    // Verifies adding valid reservations across all resource categories and checks stored field values.
+    /**
+     * Verifies adding valid reservations across all resource categories and checks stored field values.
+     *
+     * @param resourceId   Resource identifier.
+     * @param resourceType Resource category.
+     * @param user         User name.
+     * @param startHour    Reservation start hour.
+     * @param endHour      Reservation end hour.
+     */
     @ParameterizedTest
     @CsvSource(textBlock = """
             Room-101, ROOM, JanKowalski, 9, 11
@@ -57,7 +74,15 @@ public class SpaceManagerTest {
         assertEquals(endHour, stored.endHour(), "Stored end hour should match the input value.");
     }
 
-    // Verifies domain boundary hours: full day (0-24) and minimal 1-hour slots at day edges (0-1, 23-24).
+    /**
+     * Verifies domain boundary hours: full day (0-24) and minimal 1-hour slots at day edges (0-1, 23-24).
+     *
+     * @param resourceId   Resource identifier.
+     * @param resourceType Resource category.
+     * @param user         User name.
+     * @param startHour    Boundary start hour.
+     * @param endHour      Boundary end hour.
+     */
     @ParameterizedTest
     @CsvSource(textBlock = """
             Room-FullDay, ROOM, UserA, 0, 24
@@ -81,7 +106,17 @@ public class SpaceManagerTest {
         assertEquals(endHour, result.get(0).endHour(), "Stored end hour should match boundary value.");
     }
 
-    // Verifies adjacent (touching) intervals on the same resource and identical intervals on different resources do not conflict.
+    /**
+     * Verifies adjacent (touching) intervals on the same resource and identical intervals
+     * on different resources do not conflict.
+     *
+     * @param resourceId   Resource identifier.
+     * @param resourceType Resource category.
+     * @param user         User name.
+     * @param startHour    Reservation start hour.
+     * @param endHour      Reservation end hour.
+     * @throws SmartSpaceException When seeding the baseline reservation unexpectedly fails.
+     */
     @ParameterizedTest
     @CsvSource(textBlock = """
             Room-101, ROOM, UserBefore, 8, 10
@@ -104,7 +139,12 @@ public class SpaceManagerTest {
         assertEquals(2, manager.getReservations().size(), "Manager should contain both non-conflicting reservations.");
     }
 
-    // Supplies resource IDs and user names padded with leading/trailing spaces or tabs along with expected trimmed values.
+    /**
+     * Supplies resource IDs and user names padded with leading/trailing spaces or tabs
+     * along with expected trimmed values.
+     *
+     * @return Stream of test arguments for whitespace trimming verification.
+     */
     private static Stream<Arguments> whitespaceInputsProvider() {
         return Stream.of(
                 Arguments.of("  Room-101  ", "  Jan  ", "Room-101", "Jan"),
@@ -112,7 +152,14 @@ public class SpaceManagerTest {
         );
     }
 
-    // Verifies leading and trailing whitespace is trimmed from resource ID and user name before storing.
+    /**
+     * Verifies leading and trailing whitespace is trimmed from resource ID and user name before storing.
+     *
+     * @param rawResourceId      Untrimmed resource identifier.
+     * @param rawUser            Untrimmed user name.
+     * @param expectedResourceId Expected trimmed resource identifier.
+     * @param expectedUser       Expected trimmed user name.
+     */
     @ParameterizedTest
     @MethodSource("whitespaceInputsProvider")
     public void testAddReservationTrimsWhitespace(
@@ -130,7 +177,12 @@ public class SpaceManagerTest {
         assertEquals(expectedUser, stored.user(), "User name should be trimmed of surrounding whitespace.");
     }
 
-    // Supplies combinations where one required @NonNull argument (resourceId, resourceType, or user) is null.
+    /**
+     * Supplies combinations where one required {@code @NonNull} argument
+     * ({@code resourceId}, {@code resourceType}, or {@code user}) is {@code null}.
+     *
+     * @return Stream of test arguments containing null values.
+     */
     private static Stream<Arguments> nullArgumentsProvider() {
         return Stream.of(
                 Arguments.of(null, ResourceType.ROOM, "Jan"),
@@ -139,7 +191,14 @@ public class SpaceManagerTest {
         );
     }
 
-    // Verifies Lombok @NonNull throws NullPointerException when any required reference argument is null.
+    /**
+     * Verifies Lombok {@code @NonNull} throws {@link NullPointerException}
+     * when any required reference argument is {@code null}.
+     *
+     * @param resourceId   Resource identifier (may be {@code null}).
+     * @param resourceType Resource category (may be {@code null}).
+     * @param user         User name (may be {@code null}).
+     */
     @ParameterizedTest
     @MethodSource("nullArgumentsProvider")
     public void testAddReservationNullArgumentsThrowNPE(
@@ -153,7 +212,11 @@ public class SpaceManagerTest {
                 "Passing null for a @NonNull parameter must throw NullPointerException.");
     }
 
-    // Supplies empty or whitespace-only strings for resourceId or user name.
+    /**
+     * Supplies empty or whitespace-only strings for {@code resourceId} or {@code user}.
+     *
+     * @return Stream of test arguments containing blank strings.
+     */
     private static Stream<Arguments> blankStringsProvider() {
         return Stream.of(
                 Arguments.of("", "Jan"),
@@ -163,7 +226,13 @@ public class SpaceManagerTest {
         );
     }
 
-    // Verifies SmartSpaceException is thrown when resource ID or user name is empty or contains only whitespace.
+    /**
+     * Verifies {@link SmartSpaceException} is thrown when resource ID or user name
+     * is empty or contains only whitespace.
+     *
+     * @param resourceId Resource identifier.
+     * @param user       User name.
+     */
     @ParameterizedTest
     @MethodSource("blankStringsProvider")
     public void testAddReservationBlankStringsThrowException(String resourceId, String user) {
@@ -173,7 +242,13 @@ public class SpaceManagerTest {
                 "Empty or blank resource ID or user name must throw SmartSpaceException.");
     }
 
-    // Verifies SmartSpaceException for domain-invalid hour ranges (below 0, above 24, zero-length, or reversed).
+    /**
+     * Verifies {@link SmartSpaceException} for domain-invalid hour ranges
+     * (below 0, above 24, zero-length, or reversed).
+     *
+     * @param startHour Invalid start hour.
+     * @param endHour   Invalid end hour.
+     */
     @ParameterizedTest
     @CsvSource(textBlock = """
             -1, 10
@@ -190,7 +265,15 @@ public class SpaceManagerTest {
                 "Invalid hour range (" + startHour + "-" + endHour + ") must throw SmartSpaceException.");
     }
 
-    // Verifies SmartSpaceException when a new reservation overlaps an existing one (10-14), including case-insensitive IDs.
+    /**
+     * Verifies {@link SmartSpaceException} when a new reservation overlaps an existing one (10-14),
+     * including case-insensitive resource IDs.
+     *
+     * @param conflictingResourceId Conflicting resource identifier.
+     * @param startHour             Overlapping start hour.
+     * @param endHour               Overlapping end hour.
+     * @throws SmartSpaceException When seeding the baseline reservation unexpectedly fails.
+     */
     @ParameterizedTest
     @CsvSource(textBlock = """
             Room-101, 13, 15
@@ -212,7 +295,11 @@ public class SpaceManagerTest {
                 "Overlapping reservation for " + conflictingResourceId + " (" + startHour + "-" + endHour + ") must throw SmartSpaceException.");
     }
 
-    // Supplies query string, ResourceType filter, and expected match count against 3 seeded reservations.
+    /**
+     * Supplies query string, {@link ResourceType} filter, and expected match count against 3 seeded reservations.
+     *
+     * @return Stream of filter criteria test arguments.
+     */
     private static Stream<Arguments> filterCriteriaProvider() {
         return Stream.of(
                 Arguments.of("Room", null, 2),
@@ -225,7 +312,15 @@ public class SpaceManagerTest {
         );
     }
 
-    // Verifies stream-based filtering by substring, resource type, combined criteria, blank/null inputs, and case-insensitivity.
+    /**
+     * Verifies stream-based filtering by substring, resource type, combined criteria,
+     * blank/null inputs, and case-insensitivity.
+     *
+     * @param query         Optional resource ID substring filter.
+     * @param typeFilter    Optional resource category filter.
+     * @param expectedCount Expected number of matching reservations.
+     * @throws SmartSpaceException When seeding test reservations unexpectedly fails.
+     */
     @ParameterizedTest
     @MethodSource("filterCriteriaProvider")
     public void testFilterReservations(String query, ResourceType typeFilter, int expectedCount) throws SmartSpaceException {
@@ -240,7 +335,11 @@ public class SpaceManagerTest {
                 "Filter (query='" + query + "', type=" + typeFilter + ") should return " + expectedCount + " reservation(s).");
     }
 
-    // Supplies filter criteria combinations tested against an empty SpaceManager.
+    /**
+     * Supplies filter criteria combinations tested against an empty {@link SpaceManager}.
+     *
+     * @return Stream of filter criteria test arguments for an empty manager.
+     */
     private static Stream<Arguments> emptyManagerFilterProvider() {
         return Stream.of(
                 Arguments.of(null, null),
@@ -250,7 +349,12 @@ public class SpaceManagerTest {
         );
     }
 
-    // Verifies filtering an empty manager always returns an empty list regardless of filter criteria.
+    /**
+     * Verifies filtering an empty manager always returns an empty list regardless of filter criteria.
+     *
+     * @param query      Optional resource ID substring filter.
+     * @param typeFilter Optional resource category filter.
+     */
     @ParameterizedTest
     @MethodSource("emptyManagerFilterProvider")
     public void testFilterReservationsOnEmptyManager(String query, ResourceType typeFilter) {
@@ -259,7 +363,11 @@ public class SpaceManagerTest {
                 "Filtering an empty SpaceManager must return an empty list.");
     }
 
-    // Supplies filter criteria used to verify that the returned list is unmodifiable.
+    /**
+     * Supplies filter criteria used to verify that the returned list is unmodifiable.
+     *
+     * @return Stream of filter criteria test arguments for unmodifiability checks.
+     */
     private static Stream<Arguments> unmodifiableFilterProvider() {
         return Stream.of(
                 Arguments.of("Room", null),
@@ -268,7 +376,14 @@ public class SpaceManagerTest {
         );
     }
 
-    // Verifies that the list returned by filterReservations() rejects structural modifications with UnsupportedOperationException.
+    /**
+     * Verifies that the list returned by {@link SpaceManager#filterReservations(String, ResourceType)}
+     * rejects structural modifications with {@link UnsupportedOperationException}.
+     *
+     * @param query      Optional resource ID substring filter.
+     * @param typeFilter Optional resource category filter.
+     * @throws SmartSpaceException When seeding test reservations unexpectedly fails.
+     */
     @ParameterizedTest
     @MethodSource("unmodifiableFilterProvider")
     public void testFilterReservationsReturnsUnmodifiableList(String query, ResourceType typeFilter) throws SmartSpaceException {

@@ -13,11 +13,25 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * domain-boundary, and exception-throwing scenarios.
  *
  * @author Paweł Kłosek
- * @version 4.0
+ * @version 5.1
  */
 public class ReservationTest {
 
-    // Verifies standard getDetails() formatting across all ResourceType categories.
+    /**
+     * Constructs ReservationTest.
+     */
+    public ReservationTest() {}
+
+    /**
+     * Verifies standard {@link Reservation#getDetails()} formatting across all {@link ResourceType} categories.
+     *
+     * @param resourceId   Resource identifier.
+     * @param resourceType Resource category.
+     * @param user         User name.
+     * @param startHour    Reservation start hour.
+     * @param endHour      Reservation end hour.
+     * @param expected     Expected formatted details string.
+     */
     @ParameterizedTest
     @CsvSource(textBlock = """
             Room-101, ROOM, JanKowalski, 9, 11, Resource: Room-101 (Conference Room) | User: JanKowalski | Hours: 9:00-11:00
@@ -37,7 +51,11 @@ public class ReservationTest {
         assertEquals(expected, res.getDetails(), "Formatted reservation details should match the expected format.");
     }
 
-    // Supplies reservations with domain boundary hours (0-24, 0-1, 23-24) and empty text fields.
+    /**
+     * Supplies reservations with domain boundary hours (0-24, 0-1, 23-24) and empty text fields.
+     *
+     * @return Stream of test arguments for boundary reservation formatting.
+     */
     private static Stream<Arguments> boundaryReservationsProvider() {
         return Stream.of(
                 Arguments.of("", ResourceType.OTHER, "", 0, 24,
@@ -49,7 +67,16 @@ public class ReservationTest {
         );
     }
 
-    // Verifies getDetails() formatting with domain boundary hours and empty string fields.
+    /**
+     * Verifies {@link Reservation#getDetails()} formatting with domain boundary hours and empty string fields.
+     *
+     * @param resourceId   Resource identifier.
+     * @param resourceType Resource category.
+     * @param user         User name.
+     * @param startHour    Reservation start hour.
+     * @param endHour      Reservation end hour.
+     * @param expected     Expected formatted details string.
+     */
     @ParameterizedTest
     @MethodSource("boundaryReservationsProvider")
     public void testGetDetailsBoundaryValues(
@@ -64,7 +91,15 @@ public class ReservationTest {
         assertEquals(expected, res.getDetails(), "Formatted details for boundary reservation should match expected output.");
     }
 
-    // Verifies NullPointerException when getDetails() is called on a reservation whose ResourceType is null.
+    /**
+     * Verifies {@link NullPointerException} when {@link Reservation#getDetails()} is called
+     * on a reservation whose {@link ResourceType} is {@code null}.
+     *
+     * @param resourceId Resource identifier.
+     * @param user       User name.
+     * @param startHour  Reservation start hour.
+     * @param endHour    Reservation end hour.
+     */
     @ParameterizedTest
     @CsvSource(textBlock = """
             Room-101, Jan, 9, 11

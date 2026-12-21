@@ -37,6 +37,11 @@ public enum ResourceType {
         return displayName;
     }
 
+    /**
+     * Returns the display name of this resource category.
+     *
+     * @return Display name string.
+     */
     @Override
     public String toString() {
         return displayName;

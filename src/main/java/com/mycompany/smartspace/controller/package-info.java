@@ -1,7 +1,8 @@
 /**
- * Contains Jakarta Servlet controllers and web lifecycle listeners coordinating HTML views and the model.
+ * Contains Jakarta Servlet controllers, web lifecycle listeners, and cookie/HTML utilities
+ * coordinating HTML views and the shared {@link com.mycompany.smartspace.model.SpaceManager} model.
  *
  * @author Paweł Kłosek
- * @version 5.0
+ * @version 5.1
  */
 package com.mycompany.smartspace.controller;
